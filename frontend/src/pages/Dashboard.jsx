@@ -14,6 +14,7 @@ import ManualLogging from '../components/ManualLogging';
 import MessagingPortal from '../components/MessagingPortal';
 import DataNotice from '../components/DataNotice';
 import AlertsPanel from '../components/AlertsPanel';
+import MedicationsPanel from '../components/MedicationsPanel';
 
 export default function Dashboard() {
     const [patients, setPatients] = useState([]);
@@ -170,6 +171,14 @@ export default function Dashboard() {
             )}
 
             {loadingPatients && <p>Loading patients...</p>}
+
+            {/*MedicationsPanel*/}
+            {selectedId && (
+                <MedicationsPanel
+                    key={`medications-${selectedId}`}
+                    patientId={selectedId}
+                />
+            )}
 
             {/* Rule-based alerts */}
             {selectedId && (

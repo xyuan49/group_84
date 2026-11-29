@@ -76,3 +76,9 @@ export function getAlerts(patientId, days = 7) {
         `/api/patients/${encodeURIComponent(patientId)}/alerts?days=${days}`
     );
 }
+
+export function getActiveMedications(patientId) {
+    return getData(
+        `/api/patients/${encodeURIComponent(patientId)}/medications?status=active`
+    );
+}
