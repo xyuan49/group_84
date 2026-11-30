@@ -26,6 +26,7 @@ class Patient(Base):
     medications: Mapped[list["Medication"]] = relationship(back_populates="patient")
     observations: Mapped[list["Observation"]] = relationship(back_populates="patient")
     glucose_readings: Mapped[list["GlucoseReading"]] = relationship(back_populates="patient")
+    communications: Mapped[list["Communication"]] = relationship(back_populates="patient")
 
 
 class Condition(Base):
@@ -127,3 +128,39 @@ class Meal(Base):
     carbs_g: Mapped[float | None] = mapped_column(Float)
     calories: Mapped[float | None] = mapped_column(Float)
     source: Mapped[str]  # user / uci / cgm (Shanghai diet records)
+
+
+class Communication(Base):
+    """Patient-provider messages (FHIR Communication)."""
+
+    __tablename__ = "communications"
+
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+    )
+    patient_id: Mapped[str] = mapped_column(
+        ForeignKey("patients.id"),
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(
+        default="completed",
+    )
+    sender_type: Mapped[str]
+    sender_id: Mapped[str]
+    recipient_type: Mapped[str]
+    recipient_id: Mapped[str]
+    sent_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        index=True,
+    )
+    content: Mapped[str]
+    patient: Mapped["Patient"] = relationship(
+        back_populates="communications"
+    )
+
+Index(
+    "ix_communications_patient_sent",
+    Communication.patient_id,
+    Communication.sent_at,
+)
