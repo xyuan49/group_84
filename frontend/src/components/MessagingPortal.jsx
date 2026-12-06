@@ -1,20 +1,97 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function MessagingPortal({ patientId }) {
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState('');
 
-    // Messaging API endpoints have not been implemented yet.
+    useEffect(() => {
+        if (!patientId) {
+          setMessages([]);
+          return;
+        }
+
+        async function loadMessages() {
+          try {
+            setLoading(true);
+            setError('');
+
+            const response = await fetch(
+              `/api/patients/${patientId}/messages`
+            );
+
+            if (!response.ok) {
+              throw new Error(
+                `Failed to load messages: ${response.status}`
+              );
+            }
+
+            const data = await response.json();
+
+            setMessages(data.messages ?? []);
+          } catch (err) {
+            console.error(err);
+            setError('Unable to load messages.');
+          } finally {
+            setLoading(false);
+          }
+        }
+
+        loadMessages();
+      }, [patientId]);
+
     const sendingAvailable = false;
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        // Do not create a fake sent message.
-        // This will connect to the backend messaging API later.
-        if (!sendingAvailable || !patientId) return;
-    }
+        const content = draft.trim();
+
+        if (!patientId || !content || sending) {
+          return;
+        }
+
+        try {
+          setSending(true);
+          setError('');
+
+          const response = await fetch(
+            `/api/patients/${patientId}/messages`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                content,
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(
+              `Failed to send message: ${response.status}`
+            );
+          }
+
+          const message = await response.json();
+
+          setMessages((current) => [
+            ...current,
+            message,
+          ]);
+
+          setDraft('');
+        } catch (err) {
+          console.error(err);
+          setError('Unable to send message.');
+        } finally {
+          setSending(false);
+        }
+      }
 
     function formatTimestamp(timestamp) {
         return new Date(timestamp).toLocaleString();
@@ -31,12 +108,14 @@ export default function MessagingPortal({ patientId }) {
                 </div>
 
                 <span className="messaging-status">
-                    Messaging Unavailable
+                    {patientId
+                    ? 'Messaging Available'
+                    : 'No Patient Selected'}
                 </span>
             </div>
 
             <div className="messaging-conversation">
-                {messages.length === 0 ? (
+                {loading ? (
                     <div className="messaging-empty">
                         <h3>No Messages Yet</h3>
                         <p>
@@ -96,12 +175,14 @@ export default function MessagingPortal({ patientId }) {
                     <button
                         type="submit"
                         disabled={
-                            !sendingAvailable ||
+                            sending ||
                             !patientId ||
                             !draft.trim()
                         }
                     >
-                        Send Message
+                         {sending
+                          ? 'Sending...'
+                          : 'Send Message'}
                     </button>
                 </div>
             </form>

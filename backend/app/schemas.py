@@ -75,7 +75,7 @@ class ObservationOut(ORMModel):
     effective_at: datetime
 
 
-# --- glucose, insulin, meals (imported datasets + patient entries) ---------
+# --- glucose, insulin, meals  ---------
 
 
 class GlucoseIn(LocalTimeModel):
@@ -122,9 +122,6 @@ class MealOut(ORMModel):
     source: LogSource
 
 
-# --- alerts (rule engine in app/alerts.py) ---------------------------------
-
-
 class AlertOut(BaseModel):
     rule: str
     severity: Literal["urgent", "warning", "info"]
@@ -138,3 +135,18 @@ class AlertsOut(BaseModel):
     window_start: datetime | None  # glucose window; None when there are no readings
     window_end: datetime | None
     alerts: list[AlertOut]
+
+
+class MessageCreate(BaseModel):
+    content: str
+
+
+class MessageOut(BaseModel):
+    id: str
+    sender: str
+    content: str
+    created_at: datetime
+
+
+class MessagesOut(BaseModel):
+    messages: list[MessageOut]
