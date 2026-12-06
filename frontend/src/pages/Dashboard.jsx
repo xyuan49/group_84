@@ -8,6 +8,7 @@ import {
 } from '../services/api';
 
 import GlucoseChart from '../components/GlucoseChart';
+import GlucoseTimeOfDayChart from '../components/GlucoseTimeOfDayChart';
 import HbA1cChart from '../components/HbA1cChart';
 import InsulinChart from '../components/InsulinChart';
 import ManualLogging from '../components/ManualLogging';
@@ -15,6 +16,7 @@ import MessagingPortal from '../components/MessagingPortal';
 import DataNotice from '../components/DataNotice';
 import AlertsPanel from '../components/AlertsPanel';
 import MedicationsPanel from '../components/MedicationsPanel';
+
 
 export default function Dashboard() {
     const [patients, setPatients] = useState([]);
@@ -193,7 +195,10 @@ export default function Dashboard() {
             {loadingGlucose ? (
                 <p>Loading glucose history...</p>
             ) : selectedId ? (
-                <GlucoseChart readings={readings} />
+                <>
+                    <GlucoseChart readings={readings} />
+                    <GlucoseTimeOfDayChart readings={readings} />
+                </>
             ) : null}
 
             {/* HbA1c chart */}
