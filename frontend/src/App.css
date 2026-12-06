@@ -448,3 +448,26 @@
   overflow-wrap: anywhere;
   padding-top: 12px;
 }
+
+.time-of-day-tooltip {
+  background: white;
+  border: 1px solid #cbd5e1;
+  padding: 12px;
+}
+
+.time-of-day-table {
+  overflow-x: auto;
+}
+
+.time-of-day-table table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+.time-of-day-table th,
+.time-of-day-table td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
