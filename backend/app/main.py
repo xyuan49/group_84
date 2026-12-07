@@ -13,6 +13,10 @@ from fastapi.responses import RedirectResponse
 
 from app.routers import alerts, fhir, logs, patients, records, messages
 
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
+
 # Comma-separated list of frontend origins; default is the Vite dev server.
 CORS_ORIGINS = [o.strip() for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 
@@ -28,11 +32,16 @@ app.include_router(alerts.router)
 app.include_router(messages.router)
 
 
-@app.get("/", include_in_schema=False)
-def root():
-    return RedirectResponse("/docs")
-
-
 @app.get("/api/health", tags=["meta"])
 def health():
     return {"status": "ok"}
+
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+else:
+    @app.get("/", include_in_schema=False)
+    def root():
+        return RedirectResponse("/docs")
